@@ -51,7 +51,7 @@
     a:hover { text-decoration-color: var(--ink); }
 
     .wrap {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 28px;
     }
@@ -278,12 +278,122 @@
     .swatch.proposed { background: var(--amber-bg); border: 1.5px dashed var(--amber-border); }
     .swatch.removed { background: var(--removed-bg); border: 1.5px dashed var(--removed-border); }
 
+    /* Side-by-side Graph + Transcript */
+    .stage-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 356px;
+      align-items: stretch;
+    }
+
     /* SVG Canvas */
     .canvas-wrap {
       background-color: var(--surface);
       background-image: radial-gradient(rgba(24, 24, 23, 0.11) 1px, transparent 1px);
       background-size: 20px 20px;
-      padding: 12px 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Meeting Transcript Side-Panel */
+    .transcript-panel {
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .transcript-head {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .transcript-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .transcript-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .transcript-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 396px;
+      overscroll-behavior: contain;
+    }
+    .turn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-left: 3px solid transparent;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font: inherit;
+      color: var(--ink);
+      transition: opacity 0.2s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .turn:last-child { border-bottom: 0; }
+    .turn:hover { background: var(--surface); }
+    .turn.current { background: rgba(243, 241, 235, 0.55); }
+    .turn.future { opacity: 0.48; }
+    .turn.future:hover { opacity: 0.8; }
+    .turn.active-quote {
+      border-left-color: var(--ink);
+      background: var(--tint);
+    }
+    .turn.active-quote.overturned {
+      border-left-color: #b91c1c;
+      background: #fffaf8;
+    }
+    .turn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .turn-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .turn-step {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .turn-text {
+      margin: 0;
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .quote-mark {
+      background: #fae8b4;
+      color: var(--ink);
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-weight: 500;
+    }
+    .quote-mark.overturned {
+      background: #fee2e2;
+      color: #7f1d1d;
     }
     .graph-svg {
       width: 100%;
@@ -455,6 +565,14 @@
       outline-offset: 2px;
     }
 
+    @media (max-width: 900px) {
+      .stage-body { grid-template-columns: 1fr; }
+      .transcript-panel {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+      .transcript-list { max-height: 290px; }
+    }
     @media (max-width: 720px) {
       .wrap { padding: 0 16px; }
       .columns { grid-template-columns: 1fr; gap: 20px; }
@@ -513,8 +631,17 @@
           </div>
         </div>
 
-        <div class="canvas-wrap">
-          <svg id="graph-svg" class="graph-svg" viewBox="0 18 1120 464" role="img" aria-label="Interactive incident explanation graph"></svg>
+        <div class="stage-body">
+          <div class="canvas-wrap">
+            <svg id="graph-svg" class="graph-svg" viewBox="0 18 1120 464" role="img" aria-label="Interactive incident explanation graph"></svg>
+          </div>
+          <aside class="transcript-panel" aria-label="Meeting transcript">
+            <div class="transcript-head">
+              <span class="transcript-title">Meeting transcript</span>
+              <span class="transcript-meta">6 turns · 1:11</span>
+            </div>
+            <div class="transcript-list" id="transcript-list" role="list"></div>
+          </aside>
         </div>
 
         <div class="provenance-bar" id="provenance-bar" aria-live="polite"></div>
@@ -558,42 +685,48 @@
         speaker: "P1",
         time: "0:00",
         pill: "1. Early guess",
-        summary: "Two orders confirmed; Support flags a possible double charge."
+        summary: "Two orders confirmed; Support flags a possible double charge.",
+        text: "We have a customer with two order confirmations from one checkout. My first thought is that Stripe charged them twice, but we haven't checked the payment yet. Two orders are confirmed; the double charge is still a guess."
       },
       {
         id: "checkout-incident-2",
         speaker: "P2",
         time: "0:14",
         pill: "2. Real cause",
-        summary: "Double charge overturned; one payment + repeated success event caused two orders."
+        summary: "Double charge overturned; one payment + repeated success event caused two orders.",
+        text: "Wait, the payment record shows one successful payment. It wasn't a double charge. Our logs show the same success event arrived twice, and our handler created an order on each delivery. That's how we ended up with two orders."
       },
       {
         id: "checkout-incident-3",
         speaker: "P3",
         time: "0:29",
         pill: "3. Hold",
-        summary: "Incident lead holds affected fulfillment to avoid double shipment."
+        summary: "Incident lead holds affected fulfillment to avoid double shipment.",
+        text: "First, hold fulfillment for the affected orders so we don't ship twice. Keep unrelated orders moving. We still need to check whether any duplicate shipment has already left; I can't claim we've contained all the impact yet."
       },
       {
         id: "checkout-incident-4",
         speaker: "P2",
         time: "0:42",
         pill: "4. Fix",
-        summary: "Engineer commits to idempotent order creation for repeated deliveries."
+        summary: "Engineer commits to idempotent order creation for repeated deliveries.",
+        text: "I'll make order creation idempotent: repeated deliveries must resolve to the same order, including concurrent retries. An idempotency key on our payment API request doesn't fix this handler. We'll test replaying the event before resuming automatic fulfillment."
       },
       {
         id: "checkout-incident-5",
         speaker: "P1",
         time: "0:56",
         pill: "5. Refund?",
-        summary: "Support reconciles orders against one payment and proposes a refund."
+        summary: "Support reconciles orders against one payment and proposes a refund.",
+        text: "Could we refund the duplicate? Let's reconcile the two orders against the one payment first. We need to identify the extra order and check fulfillment status before changing customer records. A refund is only a suggestion right now."
       },
       {
         id: "checkout-incident-6",
         speaker: "P3",
         time: "1:11",
         pill: "6. Decision",
-        summary: "Refund overturned (only one payment); verified support update follows reconciliation."
+        summary: "Refund overturned (only one payment); verified support update follows reconciliation.",
+        text: "No refund for this case: there's only one payment. After reconciliation, support can explain the duplicate order confirmation and the verified payment status. Don't promise no shipment or a completed fix until we've checked. That's our next update, not an outcome we've achieved."
       }
     ];
 
@@ -663,6 +796,7 @@
     const stepBadgeEl = document.getElementById("step-badge");
     const stageSummaryEl = document.getElementById("stage-summary");
     const svgEl = document.getElementById("graph-svg");
+    const transcriptListEl = document.getElementById("transcript-list");
     const provenanceEl = document.getElementById("provenance-bar");
 
     const getSegment = id => SEGMENTS.find(s => s.id === id);
@@ -779,6 +913,7 @@
           selectedId = el.dataset.id;
           renderGraph();
           renderProvenance();
+          renderTranscript(true);
         };
         el.addEventListener("click", activate);
         el.addEventListener("keydown", ev => {
@@ -829,24 +964,116 @@
             <span class="prov-title">${esc(heading)}</span>
             <span class="status-chip ${statusCls}">${statusLabel}</span>
           </div>
-          <span class="prov-hint">Click any node or arrow to verify its quote · ← → Space</span>
+          <span class="prov-hint">Click any node, arrow, or transcript turn · ← → Space</span>
         </div>
         <div class="prov-quotes">${rows}</div>`;
     }
 
-    function renderAll() {
+    function renderTurnText(text, match) {
+      if (!match || !match.quote) return esc(text);
+      const idx = text.indexOf(match.quote);
+      if (idx === -1) return esc(text);
+      const before = esc(text.slice(0, idx));
+      const hit = esc(text.slice(idx, idx + match.quote.length));
+      const after = esc(text.slice(idx + match.quote.length));
+      const cls = match.overturned ? "quote-mark overturned" : "quote-mark";
+      return `${before}<mark class="${cls}">${hit}</mark>${after}`;
+    }
+
+    function scrollTurnIntoPanel(turnEl) {
+      if (!turnEl || !transcriptListEl) return;
+      const cRect = transcriptListEl.getBoundingClientRect();
+      const tRect = turnEl.getBoundingClientRect();
+      const pad = 10;
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const behavior = reduceMotion ? "auto" : "smooth";
+      if (tRect.top < cRect.top + pad) {
+        transcriptListEl.scrollTo({
+          top: transcriptListEl.scrollTop + (tRect.top - cRect.top) - pad,
+          behavior
+        });
+      } else if (tRect.bottom > cRect.bottom - pad) {
+        transcriptListEl.scrollTo({
+          top: transcriptListEl.scrollTop + (tRect.bottom - cRect.bottom) + pad,
+          behavior
+        });
+      }
+    }
+
+    function renderTranscript(shouldScroll = false) {
+      const entity = NODES[selectedId] || EDGES[selectedId];
+      const highlights = new Map();
+      let primarySegId = SEGMENTS[rev - 1].id;
+
+      if (entity && entity.addedRev <= rev) {
+        const origEv = entity.evidence[0];
+        if (origEv) {
+          highlights.set(origEv.segmentId, { quote: origEv.quote, overturned: false });
+          primarySegId = origEv.segmentId;
+        }
+        const isRemoved = Boolean(entity.removedRev && entity.removedRev <= rev);
+        if (isRemoved && entity.removedEvidence) {
+          highlights.set(entity.removedEvidence.segmentId, {
+            quote: entity.removedEvidence.quote,
+            overturned: true
+          });
+          primarySegId = entity.removedEvidence.segmentId;
+        }
+      }
+
+      transcriptListEl.innerHTML = SEGMENTS.map((seg, i) => {
+        const r = i + 1;
+        const spk = SPEAKERS[seg.speaker];
+        const match = highlights.get(seg.id);
+        const cls = [
+          "turn",
+          r > rev ? "future" : "",
+          r === rev ? "current" : "",
+          match ? "active-quote" : "",
+          match && match.overturned ? "overturned" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <button type="button" class="${cls}" data-rev="${r}" data-seg="${seg.id}" role="listitem" ${r === rev ? 'aria-current="step"' : ""}>
+            <span class="turn-head">
+              <span class="turn-meta">
+                <span class="speaker-badge ${spk.cls}">${spk.label}</span>
+                <span class="ts-chip">${seg.time}</span>
+              </span>
+              <span class="turn-step">Step ${r}</span>
+            </span>
+            <p class="turn-text">${renderTurnText(seg.text, match)}</p>
+          </button>`;
+      }).join("");
+
+      transcriptListEl.querySelectorAll(".turn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          hasInteracted = true;
+          stopAutoPlay();
+          setRevision(Number(btn.dataset.rev));
+        });
+      });
+
+      if (shouldScroll) {
+        const target = transcriptListEl.querySelector(`.turn[data-seg="${primarySegId}"]`);
+        scrollTurnIntoPanel(target);
+      }
+    }
+
+    function renderAll(shouldScrollTranscript = false) {
       const seg = SEGMENTS[rev - 1];
       stepBadgeEl.textContent = `Step ${rev} / 6`;
       stageSummaryEl.textContent = seg.summary;
       renderTimeline();
       renderGraph();
       renderProvenance();
+      renderTranscript(shouldScrollTranscript);
     }
 
     function setRevision(nextRev) {
       rev = Math.max(1, Math.min(6, nextRev));
       selectedId = DEFAULT_SELECT[rev] || "n_1";
-      renderAll();
+      renderAll(true);
     }
 
     function tickProgress() {
