@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiveCanvas · Interactive Decision Diff (Checkout Incident)</title>
+<meta name="description" content="Interactive 6-revision editorial brief and decision diff of a checkout incident meeting: inspect accepted cause, overturned assumptions, pending actions, and Zoom In quote provenance.">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fafaf9;
+  --surface: #ffffff;
+  --subtle: #f4f4f2;
+  --ink: #18181b;
+  --ink-secondary: #3f3f46;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #18181b;
+  --accent-soft: #f4f4f5;
+  --verified-bg: #f4f4f5;
+  --verified-ink: #18181b;
+  --amber-ink: #92400e;
+  --amber-bg: #fffbeb;
+  --amber-border: #d97706;
+  --amber-pill: #fef3c7;
+  --removed-ink: #71717a;
+  --removed-bg: #f4f4f5;
+  --removed-border: #a1a1aa;
+  --overturn-ink: #991b1b;
+  --overturn-bg: #fef2f2;
+  --overturn-border: #dc2626;
+  --added-ink: #166534;
+  --added-bg: #f0fdf4;
+  --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.06);
+  --radius: 12px;
+  --font-serif: ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.6 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header */
+.topbar {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 28px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: color 0.15s, border-color 0.15s;
+}
+.back-link:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand svg { width: 24px; height: 24px; }
+.scope-pill {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+/* Hero strip */
+.hero-strip {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 4px 28px 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hero-title h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(24px, 3vw, 33px);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.hero-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 650px;
+}
+
+/* Segmented view switcher */
+.view-toggle {
+  display: inline-flex;
+  background: var(--subtle);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+.view-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1 var(--font-sans);
+  padding: 9px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.view-btn:hover { color: var(--ink); }
+.view-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.view-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--subtle);
+  color: var(--ink-secondary);
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* Timeline bar */
+.timeline-shell {
+  max-width: 1320px;
+  margin: 0 auto 18px;
+  padding: 0 28px;
+}
+.timeline-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.autoplay-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--ink);
+  transition: width 0.1s linear;
+  opacity: 0;
+}
+.autoplay-progress.active { opacity: 1; }
+.nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ctrl-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13px/1 var(--font-sans);
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ctrl-btn:hover:not(:disabled) {
+  background: var(--subtle);
+  border-color: var(--ink);
+}
+.ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.ctrl-btn.playing {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.step-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 260px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.step-pill {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--muted);
+  font: 500 12px/1.2 var(--font-sans);
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1;
+  min-width: 112px;
+  transition: all 0.15s;
+}
+.step-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+.step-pill.visited {
+  color: var(--ink-secondary);
+  background: var(--surface);
+}
+.step-pill[aria-current="step"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.step-pill .pill-top {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.78;
+  font-family: var(--font-mono);
+}
+.step-pill .pill-label {
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* Workspace layout */
+.workspace {
+  max-width: 1320px;
+  margin: 0 auto 44px;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Left stage card */
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.stage-header {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rev-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+}
+.stage-summary {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ghost-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ghost-toggle input {
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+/* Editorial Brief (Decision Diff) - Ink-on-paper */
+.brief-doc {
+  padding: 26px 28px 30px;
+  background: var(--surface);
+  min-height: 460px;
+}
+.brief-ink-key {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.ink-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ink-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.ink-dot.verified i { background: var(--ink); }
+.ink-dot.proposed i { background: var(--amber-border); }
+.ink-dot.overturned i { background: var(--removed-border); }
+
+.brief-section {
+  margin-bottom: 24px;
+}
+.brief-section:last-child { margin-bottom: 0; }
+.brief-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.brief-section h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 19px;
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.brief-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.note-list {
+  display: grid;
+  gap: 9px;
+}
+.note-row {
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 13px 15px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.note-row:hover {
+  border-color: var(--border-strong);
+  background: var(--paper);
+}
+.note-row.selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.08);
+  background: var(--paper);
+}
+.note-row.verified {
+  border-left: 3px solid var(--ink);
+}
+.note-row.proposed {
+  background: var(--amber-bg);
+  border: 1px dashed var(--amber-border);
+  color: var(--amber-ink);
+}
+.note-row.proposed.selected {
+  border-style: solid;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.16);
+}
+.note-row.removed {
+  background: var(--removed-bg);
+  border: 1px dashed var(--removed-border);
+  color: var(--removed-ink);
+}
+.note-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.note-title {
+  font-weight: 600;
+  font-size: 14.5px;
+  color: inherit;
+}
+.note-row.removed .note-title {
+  text-decoration: line-through;
+}
+.note-sub {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.note-row.proposed .note-sub { color: #a16207; }
+.zoom-cue {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.note-row:hover .zoom-cue,
+.note-row.selected .zoom-cue {
+  color: var(--ink);
+}
+.overturn-callout {
+  margin-top: 4px;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border-left: 2.5px solid var(--overturn-border);
+  color: var(--ink-secondary);
+}
+.empty-note {
+  font-size: 13.5px;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px dashed var(--border);
+}
+
+/* Status chips */
+.status-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.status-chip.asserted { background: var(--verified-bg); color: var(--verified-ink); border: 1px solid var(--border); }
+.status-chip.proposed { background: var(--amber-pill); color: var(--amber-ink); }
+.status-chip.removed { background: #e4e4e7; color: #52525b; }
+
+/* SVG Canvas */
+.canvas-wrap {
+  position: relative;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding: 14px 12px 10px;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.graph-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.svg-node {
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-node:focus { outline: none; }
+.svg-node:focus-visible .node-box { stroke: var(--ink); stroke-width: 2.5; }
+.svg-node .node-box { transition: filter 0.15s, stroke 0.15s, stroke-width 0.15s; }
+.svg-node:hover .node-box { filter: drop-shadow(0 4px 10px rgba(24, 24, 27, 0.12)); }
+.svg-node.selected .node-box {
+  stroke: #18181b !important;
+  stroke-width: 2.6 !important;
+  filter: drop-shadow(0 0 0 4px rgba(24, 24, 27, 0.14));
+}
+.svg-edge { cursor: pointer; transition: opacity 0.25s ease; }
+.svg-edge:focus { outline: none; }
+.svg-edge:hover .edge-path { stroke-width: 2.6; }
+.svg-edge.selected .edge-path { stroke: #18181b !important; stroke-width: 2.8 !important; }
+.svg-edge.selected .edge-pill { stroke: #18181b !important; stroke-width: 1.8 !important; fill: #f4f4f5 !important; }
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.93); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.anim-new { animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Diff list */
+.diff-doc {
+  padding: 22px 24px 26px;
+  background: var(--surface);
+  min-height: 460px;
+}
+.diff-banner {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+.diff-list { display: grid; gap: 10px; }
+.diff-row {
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.diff-row:hover { border-color: var(--border-strong); background: var(--paper); }
+.diff-row.selected { border-color: var(--ink); background: var(--paper); }
+.diff-sign {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.diff-sign.added { background: var(--added-bg); color: var(--added-ink); }
+.diff-sign.removed { background: var(--overturn-bg); color: var(--overturn-ink); }
+.diff-content { flex: 1; min-width: 0; }
+.diff-title { font-weight: 600; font-size: 14px; color: var(--ink); }
+.diff-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+/* Footer legend */
+.canvas-legend {
+  padding: 10px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend-items { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swatch.asserted { background: #fff; border: 1.5px solid var(--ink); }
+.swatch.proposed { background: var(--amber-bg); border: 1.5px dashed var(--amber-border); }
+.swatch.removed { background: var(--removed-bg); border: 1.5px dashed var(--removed-border); }
+
+/* Right "Zoom In" Provenance & Transcript Panel */
+.side-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 780px;
+}
+.zoom-box {
+  padding: 16px 18px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+}
+.zoom-kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zoom-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 400;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.evidence-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.evidence-card.overturned {
+  border-left: 3px solid var(--overturn-border);
+  background: var(--overturn-bg);
+}
+.evidence-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.speaker-badge {
+  font-weight: 600;
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.spk-P1 { background: #f4f4f5; color: #18181b; border: 1px solid #e4e4e7; }
+.spk-P2 { background: #eff6ff; color: #1e3a8a; border: 1px solid #dbeafe; }
+.spk-P3 { background: #fef3c7; color: #78350f; border: 1px solid #fde68a; }
+.ts-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.evidence-quote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.zoom-empty { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* Transcript stream */
+.transcript-head {
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.transcript-list {
+  padding: 12px 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.turn-card {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, opacity 0.2s;
+}
+.turn-card:hover { border-color: var(--border-strong); background: var(--surface); }
+.turn-card.current-turn {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.turn-card.matched-turn {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.1);
+  background: var(--surface);
+}
+.turn-card.future-turn { opacity: 0.38; }
+.turn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+.turn-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+mark.quote-hl {
+  background: #fef08a;
+  color: #18181b;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+mark.quote-hl.overturn {
+  background: #fecaca;
+  color: #7f1d1d;
+}
+
+.kbd-hint { font-size: 11.5px; color: var(--muted); }
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1020px) {
+  .workspace { grid-template-columns: 1fr; }
+  .side-panel { max-height: none; }
+}
+@media (max-width: 640px) {
+  .topbar, .hero-strip, .timeline-shell, .workspace {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .brief-doc { padding: 18px 16px 22px; }
+  .canvas-wrap { min-height: 280px; padding: 10px 6px; }
+  .step-pill { min-width: 96px; padding: 6px 8px; }
+  .kbd-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-new { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="back-link" href="index.html">← Back to overview</a>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 22v-5a5 5 0 0 1 5-5h10M37 12h10a5 5 0 0 1 5 5v10M52 37v10a5 5 0 0 1-5 5H37M27 52H17a5 5 0 0 1-5-5V37" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round"/><path d="M23 28h18M23 36h12" fill="none" stroke="#18181b" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>LiveCanvas</span>
+    </div>
+  </div>
+  <span class="scope-pill">Interactive replay · Authored checkout incident</span>
+</header>
+
+<section class="hero-strip">
+  <div class="hero-title">
+    <h1>Two orders. One payment. Is a refund justified?</h1>
+    <p>Inspect how verified facts, unverified proposals, and overturned assumptions evolve across 6 revisions. Click any line to Zoom In on the verbatim quote.</p>
+  </div>
+  <div class="view-toggle" role="tablist" aria-label="Explanation view">
+    <button class="view-btn" role="tab" id="tab-brief" aria-selected="true" data-view="brief">Editorial Brief</button>
+    <button class="view-btn" role="tab" id="tab-graph" aria-selected="false" data-view="graph">Visual Graph</button>
+    <button class="view-btn" role="tab" id="tab-diff" aria-selected="false" data-view="diff">What Changed? <span class="view-badge" id="diff-count">3</span></button>
+  </div>
+</section>
+
+<div class="timeline-shell">
+  <div class="timeline-bar" role="region" aria-label="Revision timeline">
+    <div class="nav-controls">
+      <button class="ctrl-btn" id="btn-prev" type="button" aria-label="Previous revision">← Prev</button>
+      <button class="ctrl-btn" id="btn-play" type="button" aria-pressed="false">▶ Auto-play</button>
+      <button class="ctrl-btn" id="btn-next" type="button" aria-label="Next revision">Next →</button>
+    </div>
+    <div class="step-pills" id="step-pills" role="list"></div>
+    <div class="autoplay-progress" id="autoplay-progress"></div>
+  </div>
+</div>
+
+<main class="workspace">
+  <section class="stage-card" aria-live="polite">
+    <div class="stage-header">
+      <div class="stage-meta">
+        <span class="rev-tag" id="stage-rev">Rev 1 / 6</span>
+        <span class="stage-summary" id="stage-summary"></span>
+      </div>
+      <div id="graph-tools" style="visibility:hidden;">
+        <label class="ghost-toggle">
+          <input type="checkbox" id="toggle-ghosts" checked>
+          <span>Show overturned claims</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="view-brief" class="brief-doc"></div>
+
+    <div id="view-graph" class="canvas-wrap" hidden>
+      <svg id="graph-svg" class="graph-svg" viewBox="0 0 1120 490" role="img" aria-label="Interactive incident graph"></svg>
+    </div>
+
+    <div id="view-diff" class="diff-doc" hidden></div>
+
+    <div class="canvas-legend">
+      <div class="legend-items">
+        <span class="legend-item"><span class="swatch asserted"></span>Verified fact / decision</span>
+        <span class="legend-item"><span class="swatch proposed"></span>Unverified proposal</span>
+        <span class="legend-item"><span class="swatch removed"></span>Overturned assumption</span>
+      </div>
+      <span class="kbd-hint">Use <kbd>←</kbd> <kbd>→</kbd> to step · <kbd>Space</kbd> to play</span>
+    </div>
+  </section>
+
+  <aside class="side-panel" aria-label="Zoom In provenance and transcript">
+    <div class="zoom-box" id="inspector-box"></div>
+    <div class="transcript-head">
+      <span>Transcript · Zoom In</span>
+      <span id="transcript-progress">1 of 6 turns</span>
+    </div>
+    <div class="transcript-list" id="transcript-list"></div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const SPEAKERS = {
+    P1: { label: "P1 Support", cls: "spk-P1" },
+    P2: { label: "P2 Engineer", cls: "spk-P2" },
+    P3: { label: "P3 Incident lead", cls: "spk-P3" }
+  };
+
+  const SEGMENTS = [
+    {
+      id: "checkout-incident-1",
+      speaker: "P1",
+      startMs: 0,
+      endMs: 13572,
+      time: "0:00",
+      stepTitle: "Initial guess",
+      summary: "Two orders confirmed; double charge logged as an unverified proposal.",
+      text: "We have a customer with two order confirmations from one checkout. My first thought is that Stripe charged them twice, but we haven't checked the payment yet. Two orders are confirmed; the double charge is still a guess."
+    },
+    {
+      id: "checkout-incident-2",
+      speaker: "P2",
+      startMs: 14322,
+      endMs: 28251,
+      time: "0:14",
+      stepTitle: "Cause corrected",
+      summary: "Double charge overturned; one payment and repeated success event verified.",
+      text: "Wait, the payment record shows one successful payment. It wasn't a double charge. Our logs show the same success event arrived twice, and our handler created an order on each delivery. That's how we ended up with two orders."
+    },
+    {
+      id: "checkout-incident-3",
+      speaker: "P3",
+      startMs: 29001,
+      endMs: 42216,
+      time: "0:29",
+      stepTitle: "Hold fulfillment",
+      summary: "Fulfillment held for affected orders to prevent double shipment.",
+      text: "First, hold fulfillment for the affected orders so we don't ship twice. Keep unrelated orders moving. We still need to check whether any duplicate shipment has already left; I can't claim we've contained all the impact yet."
+    },
+    {
+      id: "checkout-incident-4",
+      speaker: "P2",
+      startMs: 42966,
+      endMs: 56181,
+      time: "0:42",
+      stepTitle: "Idempotent fix",
+      summary: "Engineering commits to idempotent order creation across retries.",
+      text: "I'll make order creation idempotent: repeated deliveries must resolve to the same order, including concurrent retries. An idempotency key on our payment API request doesn't fix this handler. We'll test replaying the event before resuming automatic fulfillment."
+    },
+    {
+      id: "checkout-incident-5",
+      speaker: "P1",
+      startMs: 56931,
+      endMs: 70503,
+      time: "0:56",
+      stepTitle: "Refund proposed",
+      summary: "Reconcile orders against one payment; refund flagged as suggestion only.",
+      text: "Could we refund the duplicate? Let's reconcile the two orders against the one payment first. We need to identify the extra order and check fulfillment status before changing customer records. A refund is only a suggestion right now."
+    },
+    {
+      id: "checkout-incident-6",
+      speaker: "P3",
+      startMs: 71253,
+      endMs: 86611,
+      time: "1:11",
+      stepTitle: "Final decision",
+      summary: "Refund overturned (only one payment); verified support update queued next.",
+      text: "No refund for this case: there's only one payment. After reconciliation, support can explain the duplicate order confirmation and the verified payment status. Don't promise no shipment or a completed fix until we've checked. That's our next update, not an outcome we've achieved."
+    }
+  ];
+
+  // Exact entities from samples/checkout-incident.json
+  const NODES = {
+    n_1: { id: "n_1", label: "Two orders", primitive: "event", status: "asserted", addedRev: 1, evidence: [{ segmentId: "checkout-incident-1", quote: "Two orders are confirmed", start: 159, end: 183 }] },
+    n_2: { id: "n_2", label: "Charged twice?", primitive: "note", status: "proposed", addedRev: 1, removedRev: 2, evidence: [{ segmentId: "checkout-incident-1", quote: "Stripe charged them twice", start: 92, end: 117 }], removedEvidence: { segmentId: "checkout-incident-2", quote: "It wasn't a double charge", start: 55, end: 80 } },
+    n_3: { id: "n_3", label: "One payment", primitive: "note", status: "asserted", addedRev: 2, evidence: [{ segmentId: "checkout-incident-2", quote: "one successful payment", start: 31, end: 53 }] },
+    n_4: { id: "n_4", label: "Repeated success event", primitive: "event", status: "asserted", addedRev: 2, evidence: [{ segmentId: "checkout-incident-2", quote: "the same success event arrived twice", start: 96, end: 132 }] },
+    n_5: { id: "n_5", label: "Hold affected fulfillment", primitive: "event", status: "asserted", addedRev: 3, evidence: [{ segmentId: "checkout-incident-3", quote: "hold fulfillment for the affected orders", start: 7, end: 47 }] },
+    n_6: { id: "n_6", label: "Idempotent order creation", primitive: "event", status: "asserted", addedRev: 4, evidence: [{ segmentId: "checkout-incident-4", quote: "make order creation idempotent", start: 5, end: 35 }] },
+    n_7: { id: "n_7", label: "Reconcile orders", primitive: "event", status: "asserted", addedRev: 5, evidence: [{ segmentId: "checkout-incident-5", quote: "reconcile the two orders against the one payment", start: 37, end: 85 }] },
+    n_8: { id: "n_8", label: "Refund?", primitive: "note", status: "proposed", addedRev: 5, removedRev: 6, evidence: [{ segmentId: "checkout-incident-5", quote: "Could we refund the duplicate", start: 0, end: 29 }], removedEvidence: { segmentId: "checkout-incident-6", quote: "No refund for this case: there's only one payment", start: 0, end: 49 } },
+    n_9: { id: "n_9", label: "Verified support update", primitive: "event", status: "asserted", addedRev: 6, evidence: [{ segmentId: "checkout-incident-6", quote: "support can explain the duplicate order confirmation and the verified payment status", start: 73, end: 157 }] }
+  };
+
+  const EDGES = {
+    e_1: { id: "e_1", from: "n_2", to: "n_1", label: "possible explanation", lines: ["possible", "explanation"], status: "proposed", addedRev: 1, removedRev: 2, cascade: true, evidence: [{ segmentId: "checkout-incident-1", quote: "My first thought is that Stripe charged them twice", start: 67, end: 117 }], removedEvidence: { segmentId: "checkout-incident-2", quote: "It wasn't a double charge", start: 55, end: 80 } },
+    e_2: { id: "e_2", from: "n_4", to: "n_1", label: "handler created twice", lines: ["handler", "created twice"], status: "asserted", addedRev: 2, evidence: [{ segmentId: "checkout-incident-2", quote: "the same success event arrived twice, and our handler created an order on each delivery", start: 96, end: 183 }] },
+    e_3: { id: "e_3", from: "n_1", to: "n_5", label: "avoid double shipment", lines: ["avoid double", "shipment"], status: "asserted", addedRev: 3, evidence: [{ segmentId: "checkout-incident-3", quote: "hold fulfillment for the affected orders so we don't ship twice", start: 7, end: 70 }] },
+    e_4: { id: "e_4", from: "n_6", to: "n_4", label: "handle retries safely", lines: ["handle retries", "safely"], status: "asserted", addedRev: 4, evidence: [{ segmentId: "checkout-incident-4", quote: "repeated deliveries must resolve to the same order, including concurrent retries", start: 37, end: 117 }] },
+    e_5: { id: "e_5", from: "n_1", to: "n_7", label: "identify extra order", lines: ["identify extra order"], status: "asserted", addedRev: 5, evidence: [{ segmentId: "checkout-incident-5", quote: "reconcile the two orders against the one payment", start: 37, end: 85 }] },
+    e_6: { id: "e_6", from: "n_3", to: "n_7", label: "verify payment", lines: ["verify payment"], status: "asserted", addedRev: 5, evidence: [{ segmentId: "checkout-incident-5", quote: "reconcile the two orders against the one payment", start: 37, end: 85 }] },
+    e_7: { id: "e_7", from: "n_7", to: "n_8", label: "suggestion only", lines: ["suggestion", "only"], status: "proposed", addedRev: 5, removedRev: 6, cascade: true, evidence: [{ segmentId: "checkout-incident-5", quote: "A refund is only a suggestion right now", start: 192, end: 231 }], removedEvidence: { segmentId: "checkout-incident-6", quote: "No refund for this case: there's only one payment", start: 0, end: 49 } },
+    e_8: { id: "e_8", from: "n_7", to: "n_9", label: "after verification", lines: ["after", "verification"], status: "asserted", addedRev: 6, evidence: [{ segmentId: "checkout-incident-6", quote: "After reconciliation, support can explain the duplicate order confirmation and the verified payment status", start: 51, end: 157 }] }
+  };
+
+  const POS = {
+    n_6: { x: 24,  y: 186, w: 196, h: 66 },
+    n_2: { x: 316, y: 40,  w: 204, h: 62 },
+    n_4: { x: 316, y: 186, w: 204, h: 66 },
+    n_3: { x: 316, y: 348, w: 204, h: 64 },
+    n_1: { x: 626, y: 186, w: 176, h: 66 },
+    n_7: { x: 626, y: 348, w: 176, h: 66 },
+    n_5: { x: 904, y: 186, w: 194, h: 66 },
+    n_9: { x: 904, y: 304, w: 194, h: 64 },
+    n_8: { x: 904, y: 402, w: 194, h: 60 }
+  };
+
+  const EDGE_GEOM = {
+    e_1: { d: "M 520 71 L 570 71 Q 584 71 584 85 L 584 188 Q 584 202 598 202 L 620 202", lx: 584, ly: 132 },
+    e_2: { d: "M 520 219 L 620 219", lx: 573, ly: 219 },
+    e_3: { d: "M 802 219 L 898 219", lx: 853, ly: 219 },
+    e_4: { d: "M 220 219 L 310 219", lx: 268, ly: 219 },
+    e_5: { d: "M 714 252 L 714 342", lx: 714, ly: 298 },
+    e_6: { d: "M 520 380 L 620 380", lx: 573, ly: 380 },
+    e_7: { d: "M 802 396 L 839 396 Q 853 396 853 410 L 853 418 Q 853 432 867 432 L 898 432", lx: 853, ly: 432 },
+    e_8: { d: "M 802 366 L 839 366 Q 853 366 853 352 L 853 350 Q 853 336 867 336 L 898 336", lx: 853, ly: 336 }
+  };
+
+  // Defaults to Editorial Brief (Decision Diff) at Rev 6 so the full decision diff is immediately legible,
+  // or Rev 1? Let's start at Rev 1 so the 6-step replay unfolds cleanly (and users can jump to Rev 6 in one click).
+  let rev = 1;
+  let activeView = "brief";
+  let selectedId = "n_2";
+  let showGhosts = true;
+  let playing = false;
+  let playTimer = null;
+  let playStart = 0;
+  let progressRaf = null;
+  const PLAY_INTERVAL = 3500;
+
+  const stepPillsEl = document.getElementById("step-pills");
+  const btnPrev = document.getElementById("btn-prev");
+  const btnNext = document.getElementById("btn-next");
+  const btnPlay = document.getElementById("btn-play");
+  const progressBar = document.getElementById("autoplay-progress");
+  const stageRevEl = document.getElementById("stage-rev");
+  const stageSummaryEl = document.getElementById("stage-summary");
+  const diffCountEl = document.getElementById("diff-count");
+  const graphToolsEl = document.getElementById("graph-tools");
+  const toggleGhostsEl = document.getElementById("toggle-ghosts");
+  const viewBriefEl = document.getElementById("view-brief");
+  const viewGraphEl = document.getElementById("view-graph");
+  const viewDiffEl = document.getElementById("view-diff");
+  const svgEl = document.getElementById("graph-svg");
+  const inspectorEl = document.getElementById("inspector-box");
+  const transcriptListEl = document.getElementById("transcript-list");
+  const transcriptProgressEl = document.getElementById("transcript-progress");
+
+  function getSegment(segId) {
+    return SEGMENTS.find(s => s.id === segId);
+  }
+
+  function getEntitiesForRev(r) {
+    const activeNodes = [];
+    const ghostNodes = [];
+    for (const n of Object.values(NODES)) {
+      if (n.addedRev <= r) {
+        if (n.removedRev && n.removedRev <= r) ghostNodes.push(n);
+        else activeNodes.push(n);
+      }
+    }
+    const activeEdges = [];
+    const ghostEdges = [];
+    for (const e of Object.values(EDGES)) {
+      if (e.addedRev <= r) {
+        if (e.removedRev && e.removedRev <= r) ghostEdges.push(e);
+        else activeEdges.push(e);
+      }
+    }
+    return { activeNodes, ghostNodes, activeEdges, ghostEdges };
+  }
+
+  function getChangesForRev(r) {
+    const list = [];
+    for (const n of Object.values(NODES)) {
+      if (n.removedRev === r) list.push({ kind: "removed", entity: "node", item: n });
+      if (n.addedRev === r) list.push({ kind: "added", entity: "node", item: n });
+    }
+    for (const e of Object.values(EDGES)) {
+      if (e.removedRev === r) list.push({ kind: "removed", entity: "edge", item: e });
+      if (e.addedRev === r) list.push({ kind: "added", entity: "edge", item: e });
+    }
+    return list;
+  }
+
+  function defaultSelectionForRev(r) {
+    const defaults = { 1: "n_2", 2: "n_2", 3: "n_5", 4: "n_6", 5: "n_8", 6: "n_8" };
+    return defaults[r] || "n_1";
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function highlightSegmentText(seg, spans) {
+    if (!spans.length) return escapeHtml(seg.text);
+    const valid = spans
+      .filter(s => s.segmentId === seg.id)
+      .sort((a, b) => a.start - b.start);
+    if (!valid.length) return escapeHtml(seg.text);
+    let out = "";
+    let cursor = 0;
+    for (const sp of valid) {
+      const start = Math.max(cursor, sp.start);
+      const end = Math.max(start, sp.end);
+      if (start > cursor) out += escapeHtml(seg.text.slice(cursor, start));
+      out += `<mark class="quote-hl${sp.overturn ? " overturn" : ""}">${escapeHtml(seg.text.slice(start, end))}</mark>`;
+      cursor = end;
+    }
+    if (cursor < seg.text.length) out += escapeHtml(seg.text.slice(cursor));
+    return out;
+  }
+
+  function renderTimeline() {
+    stepPillsEl.innerHTML = SEGMENTS.map((seg, idx) => {
+      const r = idx + 1;
+      const isCurrent = r === rev;
+      const isVisited = r < rev;
+      return `
+        <button type="button" class="step-pill${isVisited ? " visited" : ""}"
+          data-rev="${r}" ${isCurrent ? 'aria-current="step"' : ""}>
+          <span class="pill-top"><span>Rev ${r}</span><span>${seg.time}</span></span>
+          <span class="pill-label">${escapeHtml(seg.stepTitle)}</span>
+        </button>`;
+    }).join("");
+    btnPrev.disabled = rev <= 1;
+    btnNext.disabled = rev >= 6;
+    stepPillsEl.querySelectorAll(".step-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopAutoPlay();
+        setRevision(Number(btn.dataset.rev));
+      });
+    });
+  }
+
+  function renderBrief() {
+    const { activeNodes, ghostNodes } = getEntitiesForRev(rev);
+    const causeNodes = activeNodes.filter(n => ["n_1", "n_3", "n_4", "n_2"].includes(n.id));
+    const actionNodes = activeNodes.filter(n => ["n_5", "n_6", "n_7", "n_8", "n_9"].includes(n.id));
+
+    const noteCard = (n, mode) => {
+      const isSelected = selectedId === n.id;
+      const isNew = n.addedRev === rev || n.removedRev === rev;
+      const seg = getSegment(n.evidence[0].segmentId);
+      const spk = SPEAKERS[seg.speaker];
+      const rowCls = mode === "removed" ? "removed" : n.status === "proposed" ? "proposed" : "verified";
+      const chipCls = mode === "removed" ? "removed" : n.status;
+      const chipLabel = mode === "removed"
+        ? `Overturned · Rev ${n.removedRev}`
+        : n.status === "proposed"
+          ? "Proposed (unverified)"
+          : "Verified";
+      const ovSeg = n.removedEvidence ? getSegment(n.removedEvidence.segmentId) : null;
+
+      return `
+        <button type="button" class="note-row ${rowCls}${isSelected ? " selected" : ""}${isNew ? " anim-new" : ""}" data-id="${n.id}">
+          <div class="note-row-top">
+            <span class="note-title">${escapeHtml(n.label)}</span>
+            <span class="status-chip ${chipCls}">${chipLabel}</span>
+          </div>
+          <div class="note-sub">
+            <span>"${escapeHtml(n.evidence[0].quote)}"</span>
+            <span>· ${spk.label} (${seg.time})</span>
+            <span class="zoom-cue">Zoom In →</span>
+          </div>
+          ${mode === "removed" && ovSeg ? `
+            <div class="overturn-callout">
+              <strong>Overturned at ${ovSeg.time} (${SPEAKERS[ovSeg.speaker].label}):</strong> "${escapeHtml(n.removedEvidence.quote)}"
+            </div>` : ""}
+        </button>`;
+    };
+
+    viewBriefEl.innerHTML = `
+      <div class="brief-ink-key">
+        <span class="ink-dot verified"><i></i>Black ink: human-verified facts &amp; decisions</span>
+        <span class="ink-dot proposed"><i></i>Amber dashed: unverified proposals</span>
+        <span class="ink-dot overturned"><i></i>Struck gray: overturned assumptions</span>
+      </div>
+
+      <div class="brief-section">
+        <div class="brief-section-head">
+          <h2>Accepted Cause</h2>
+          <span class="brief-count">${causeNodes.length} ${causeNodes.length === 1 ? "item" : "items"}</span>
+        </div>
+        <div class="note-list">
+          ${causeNodes.map(n => noteCard(n, "active")).join("")}
+        </div>
+      </div>
+
+      <div class="brief-section">
+        <div class="brief-section-head">
+          <h2>Overturned Assumptions</h2>
+          <span class="brief-count">${ghostNodes.length} ${ghostNodes.length === 1 ? "claim" : "claims"}</span>
+        </div>
+        <div class="note-list">
+          ${ghostNodes.length
+            ? ghostNodes.map(n => noteCard(n, "removed")).join("")
+            : `<div class="empty-note">No assumptions overturned yet at Rev ${rev}. Advance to Rev 2 to see the double-charge hypothesis overturned.</div>`}
+        </div>
+      </div>
+
+      <div class="brief-section">
+        <div class="brief-section-head">
+          <h2>Pending Actions</h2>
+          <span class="brief-count">${actionNodes.length} ${actionNodes.length === 1 ? "action" : "actions"}</span>
+        </div>
+        <div class="note-list">
+          ${actionNodes.length
+            ? actionNodes.map(n => noteCard(n, "active")).join("")
+            : `<div class="empty-note">No actions committed yet at Rev ${rev}. Actions begin in Rev 3.</div>`}
+        </div>
+      </div>`;
+
+    viewBriefEl.querySelectorAll("[data-id]").forEach(el => {
+      el.addEventListener("click", () => selectEntity(el.dataset.id));
+    });
+  }
+
+  function renderGraph() {
+    const { activeNodes, ghostNodes, activeEdges, ghostEdges } = getEntitiesForRev(rev);
+    const nodesToDraw = showGhosts ? [...ghostNodes, ...activeNodes] : activeNodes;
+    const edgesToDraw = showGhosts ? [...ghostEdges, ...activeEdges] : activeEdges;
+
+    const defs = `
+      <defs>
+        <marker id="arr-asserted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#18181b"/>
+        </marker>
+        <marker id="arr-proposed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+        </marker>
+        <marker id="arr-removed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a1a1aa"/>
+        </marker>
+      </defs>`;
+
+    const edgeSvg = edgesToDraw.map(e => {
+      const g = EDGE_GEOM[e.id];
+      const isRemoved = Boolean(e.removedRev && e.removedRev <= rev);
+      const isProposed = !isRemoved && e.status === "proposed";
+      const isSelected = selectedId === e.id;
+      const isNew = e.addedRev === rev || e.removedRev === rev;
+      const stroke = isRemoved ? "#a1a1aa" : isProposed ? "#d97706" : "#18181b";
+      const dash = (isRemoved || isProposed) ? 'stroke-dasharray="5 4"' : "";
+      const marker = isRemoved ? "url(#arr-removed)" : isProposed ? "url(#arr-proposed)" : "url(#arr-asserted)";
+      const pillW = e.lines.length === 1 ? Math.max(84, e.label.length * 6.1 + 16) : 92;
+      const pillH = e.lines.length === 1 ? 22 : 31;
+      const pillFill = isRemoved ? "#f4f4f5" : isProposed ? "#fffbeb" : "#ffffff";
+      const pillStroke = isRemoved ? "#d4d4d8" : isProposed ? "#fcd34d" : "#d4d4d8";
+      const textFill = isRemoved ? "#71717a" : isProposed ? "#92400e" : "#27272a";
+      const textDeco = isRemoved ? 'text-decoration="line-through"' : "";
+
+      const labelLines = e.lines.length === 1
+        ? `<text x="${g.lx}" y="${g.ly + 3.5}" text-anchor="middle" font-size="10.5" font-weight="500" fill="${textFill}" ${textDeco}>${escapeHtml(e.lines[0])}</text>`
+        : `<text x="${g.lx}" y="${g.ly - 2}" text-anchor="middle" font-size="10.5" font-weight="500" fill="${textFill}" ${textDeco}>${escapeHtml(e.lines[0])}</text>
+           <text x="${g.lx}" y="${g.ly + 10.5}" text-anchor="middle" font-size="10.5" font-weight="500" fill="${textFill}" ${textDeco}>${escapeHtml(e.lines[1])}</text>`;
+
+      return `
+        <g class="svg-edge${isSelected ? " selected" : ""}${isNew ? " anim-new" : ""}" data-id="${e.id}" tabindex="0" role="button" aria-label="Connection: ${escapeHtml(e.label)}">
+          <path d="${g.d}" fill="none" stroke="transparent" stroke-width="18"/>
+          <path class="edge-path" d="${g.d}" fill="none" stroke="${stroke}" stroke-width="${isSelected ? 2.6 : 1.8}" ${dash} marker-end="${marker}" opacity="${isRemoved ? 0.65 : 1}"/>
+          <rect class="edge-pill" x="${g.lx - pillW / 2}" y="${g.ly - pillH / 2}" width="${pillW}" height="${pillH}" rx="7" fill="${pillFill}" stroke="${pillStroke}" stroke-width="1"/>
+          ${labelLines}
+        </g>`;
+    }).join("");
+
+    const nodeSvg = nodesToDraw.map(n => {
+      const p = POS[n.id];
+      const isRemoved = Boolean(n.removedRev && n.removedRev <= rev);
+      const isProposed = !isRemoved && n.status === "proposed";
+      const isSelected = selectedId === n.id;
+      const isNew = n.addedRev === rev || n.removedRev === rev;
+
+      const fill = isRemoved ? "#f4f4f5" : isProposed ? "#fffbeb" : "#ffffff";
+      const stroke = isRemoved ? "#a1a1aa" : isProposed ? "#d97706" : "#18181b";
+      const dash = (isRemoved || isProposed) ? 'stroke-dasharray="6 4"' : "";
+      const titleFill = isRemoved ? "#71717a" : isProposed ? "#92400e" : "#18181b";
+      const textDeco = isRemoved ? 'text-decoration="line-through"' : "";
+
+      const badgeText = isRemoved ? "REMOVED" : isProposed ? "PROPOSED" : n.primitive === "note" ? "FACT" : "ACTION";
+      const badgeBg = isRemoved ? "#e4e4e7" : isProposed ? "#fef3c7" : "#f4f4f5";
+      const badgeInk = isRemoved ? "#52525b" : isProposed ? "#92400e" : "#18181b";
+      const badgeW = isRemoved ? 62 : isProposed ? 66 : 52;
+      const seg = getSegment(n.evidence[0].segmentId);
+
+      return `
+        <g class="svg-node${isSelected ? " selected" : ""}${isNew ? " anim-new" : ""}" data-id="${n.id}" tabindex="0" role="button" aria-label="${escapeHtml(n.label)} (${badgeText.toLowerCase()})">
+          <rect class="node-box" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${isNew && !isRemoved ? 2.1 : 1.4}" ${dash}/>
+          <rect x="${p.x + 12}" y="${p.y + 10}" width="${badgeW}" height="17" rx="5" fill="${badgeBg}"/>
+          <text x="${p.x + 12 + badgeW / 2}" y="${p.y + 21.5}" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.05em" fill="${badgeInk}">${badgeText}</text>
+          <text x="${p.x + p.w - 12}" y="${p.y + 21.5}" text-anchor="end" font-size="10" font-family="ui-monospace, monospace" fill="#71717a">${seg.speaker} · ${seg.time}</text>
+          <text x="${p.x + 12}" y="${p.y + 46}" font-size="13.5" font-weight="600" fill="${titleFill}" ${textDeco}>${escapeHtml(n.label)}</text>
+        </g>`;
+    }).join("");
+
+    svgEl.innerHTML = defs + edgeSvg + nodeSvg;
+    svgEl.querySelectorAll("[data-id]").forEach(el => {
+      const activate = () => selectEntity(el.dataset.id);
+      el.addEventListener("click", activate);
+      el.addEventListener("keydown", ev => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          activate();
+        }
+      });
+    });
+  }
+
+  function renderDiff() {
+    const changes = getChangesForRev(rev);
+    const seg = SEGMENTS[rev - 1];
+    const spk = SPEAKERS[seg.speaker];
+
+    viewDiffEl.innerHTML = `
+      <div class="diff-banner">
+        <strong>Rev ${rev} delta</strong> · ${spk.label} (${seg.time}): ${escapeHtml(seg.summary)}
+      </div>
+      <div class="diff-list">
+        ${changes.map(ch => {
+          const it = ch.item;
+          const isSelected = selectedId === it.id;
+          const isEdge = ch.entity === "edge";
+          const title = isEdge
+            ? `${NODES[it.from].label} → ${NODES[it.to].label} (${it.label})`
+            : it.label;
+          const kindLabel = ch.kind === "added"
+            ? (it.status === "proposed" ? "Added as unverified proposal" : "Added as verified fact/action")
+            : (it.cascade ? "Cascade removed" : "Overturned and removed");
+          const ev = ch.kind === "removed" && it.removedEvidence ? it.removedEvidence : it.evidence[0];
+          const evSeg = getSegment(ev.segmentId);
+          return `
+            <button type="button" class="diff-row${isSelected ? " selected" : ""}" data-id="${it.id}">
+              <span class="diff-sign ${ch.kind}">${ch.kind === "added" ? "+" : "−"}</span>
+              <div class="diff-content">
+                <div class="diff-title">${escapeHtml(title)}</div>
+                <div class="diff-sub">${ch.entity.toUpperCase()} · ${kindLabel}</div>
+                <div class="overturn-callout" style="border-left-color:${ch.kind === "removed" ? "#dc2626" : "#18181b"}">
+                  "${escapeHtml(ev.quote)}" · ${SPEAKERS[evSeg.speaker].label} (${evSeg.time})
+                </div>
+              </div>
+            </button>`;
+        }).join("")}
+      </div>`;
+
+    viewDiffEl.querySelectorAll("[data-id]").forEach(el => {
+      el.addEventListener("click", () => selectEntity(el.dataset.id));
+    });
+  }
+
+  function renderInspector() {
+    const entity = NODES[selectedId] || EDGES[selectedId];
+    if (!entity || entity.addedRev > rev) {
+      inspectorEl.innerHTML = `
+        <div class="zoom-kicker"><span>Zoom In · Verbatim Source</span></div>
+        <p class="zoom-empty">Click any brief item, overturned assumption, node, or connection to Zoom In on the exact speaker quote.</p>`;
+      return [];
+    }
+
+    const isEdge = Boolean(entity.from);
+    const isRemoved = Boolean(entity.removedRev && entity.removedRev <= rev);
+    const statusCls = isRemoved ? "removed" : entity.status;
+    const statusLabel = isRemoved ? `Overturned · Rev ${entity.removedRev}` : entity.status === "proposed" ? "Proposed" : "Verified";
+    const heading = isEdge ? `${NODES[entity.from].label} → ${NODES[entity.to].label}` : entity.label;
+    const origEv = entity.evidence[0];
+    const origSeg = getSegment(origEv.segmentId);
+    const origSpk = SPEAKERS[origSeg.speaker];
+
+    const spans = [{ segmentId: origEv.segmentId, start: origEv.start, end: origEv.end, overturn: false }];
+    let overturnCard = "";
+    if (isRemoved && entity.removedEvidence) {
+      const ov = entity.removedEvidence;
+      const ovSeg = getSegment(ov.segmentId);
+      const ovSpk = SPEAKERS[ovSeg.speaker];
+      spans.push({ segmentId: ov.segmentId, start: ov.start, end: ov.end, overturn: true });
+      overturnCard = `
+        <div class="evidence-card overturned">
+          <div class="evidence-meta">
+            <span class="speaker-badge ${ovSpk.cls}">${ovSpk.label}</span>
+            <span class="ts-chip">${ovSeg.time} · Rev ${entity.removedRev}</span>
+            <span class="status-chip removed">Why overturned</span>
+          </div>
+          <p class="evidence-quote">"${escapeHtml(ov.quote)}"</p>
+        </div>`;
+    }
+
+    inspectorEl.innerHTML = `
+      <div class="zoom-kicker">
+        <span>Zoom In · ${isEdge ? escapeHtml(entity.label) : "Verbatim Source"}</span>
+        <span class="status-chip ${statusCls}">${statusLabel}</span>
+      </div>
+      <h2 class="zoom-title">${escapeHtml(heading)}</h2>
+      <div class="evidence-card">
+        <div class="evidence-meta">
+          <span class="speaker-badge ${origSpk.cls}">${origSpk.label}</span>
+          <span class="ts-chip">${origSeg.time} · Rev ${entity.addedRev}</span>
+        </div>
+        <p class="evidence-quote">"${escapeHtml(origEv.quote)}"</p>
+      </div>
+      ${overturnCard}`;
+
+    return spans;
+  }
+
+  function renderTranscript(spans) {
+    transcriptProgressEl.textContent = `${rev} of 6 turns`;
+    const matchedSegIds = new Set(spans.map(s => s.segmentId));
+    transcriptListEl.innerHTML = SEGMENTS.map((seg, idx) => {
+      const turnRev = idx + 1;
+      const isFuture = turnRev > rev;
+      const isCurrent = turnRev === rev;
+      const isMatched = !isFuture && matchedSegIds.has(seg.id);
+      const spk = SPEAKERS[seg.speaker];
+      const textHtml = isFuture ? escapeHtml(seg.text) : highlightSegmentText(seg, spans);
+      return `
+        <div class="turn-card${isCurrent ? " current-turn" : ""}${isMatched ? " matched-turn" : ""}${isFuture ? " future-turn" : ""}" data-turn-rev="${turnRev}">
+          <div class="turn-header">
+            <span class="speaker-badge ${spk.cls}">${spk.label}</span>
+            <span class="ts-chip">${seg.time} · Rev ${turnRev}</span>
+          </div>
+          <p class="turn-text">${textHtml}</p>
+        </div>`;
+    }).join("");
+
+    transcriptListEl.querySelectorAll(".turn-card").forEach(card => {
+      card.addEventListener("click", () => {
+        stopAutoPlay();
+        setRevision(Number(card.dataset.turnRev));
+      });
+    });
+
+    const targetCard = transcriptListEl.querySelector(".matched-turn") || transcriptListEl.querySelector(".current-turn");
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function renderAll() {
+    const seg = SEGMENTS[rev - 1];
+    const changes = getChangesForRev(rev);
+    stageRevEl.textContent = `Rev ${rev} / 6`;
+    stageSummaryEl.textContent = seg.summary;
+    diffCountEl.textContent = String(changes.length);
+
+    viewBriefEl.hidden = activeView !== "brief";
+    viewGraphEl.hidden = activeView !== "graph";
+    viewDiffEl.hidden = activeView !== "diff";
+    graphToolsEl.style.visibility = activeView === "graph" ? "visible" : "hidden";
+
+    renderTimeline();
+    renderBrief();
+    renderGraph();
+    renderDiff();
+    const spans = renderInspector();
+    renderTranscript(spans);
+  }
+
+  function setRevision(nextRev) {
+    rev = Math.max(1, Math.min(6, nextRev));
+    selectedId = defaultSelectionForRev(rev);
+    renderAll();
+  }
+
+  function selectEntity(id) {
+    selectedId = id;
+    renderAll();
+  }
+
+  function setView(view) {
+    activeView = view;
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.setAttribute("aria-selected", String(btn.dataset.view === view));
+    });
+    renderAll();
+  }
+
+  function tickProgress() {
+    if (!playing) return;
+    const elapsed = performance.now() - playStart;
+    const pct = Math.min(100, (elapsed / PLAY_INTERVAL) * 100);
+    progressBar.style.width = `${pct}%`;
+    progressRaf = requestAnimationFrame(tickProgress);
+  }
+
+  function startAutoPlay() {
+    if (playing) return;
+    if (rev >= 6) setRevision(1);
+    playing = true;
+    btnPlay.classList.add("playing");
+    btnPlay.setAttribute("aria-pressed", "true");
+    btnPlay.textContent = "❚❚ Pause";
+    progressBar.classList.add("active");
+    playStart = performance.now();
+    progressRaf = requestAnimationFrame(tickProgress);
+
+    playTimer = setInterval(() => {
+      if (rev < 6) {
+        setRevision(rev + 1);
+        playStart = performance.now();
+      } else {
+        stopAutoPlay();
+      }
+    }, PLAY_INTERVAL);
+  }
+
+  function stopAutoPlay() {
+    if (!playing) return;
+    playing = false;
+    clearInterval(playTimer);
+    cancelAnimationFrame(progressRaf);
+    btnPlay.classList.remove("playing");
+    btnPlay.setAttribute("aria-pressed", "false");
+    btnPlay.textContent = "▶ Auto-play";
+    progressBar.classList.remove("active");
+    progressBar.style.width = "0%";
+  }
+
+  document.querySelectorAll(".view-btn").forEach(btn => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
+  });
+  btnPrev.addEventListener("click", () => { stopAutoPlay(); setRevision(rev - 1); });
+  btnNext.addEventListener("click", () => { stopAutoPlay(); setRevision(rev + 1); });
+  btnPlay.addEventListener("click", () => playing ? stopAutoPlay() : startAutoPlay());
+  toggleGhostsEl.addEventListener("change", () => {
+    showGhosts = toggleGhostsEl.checked;
+    renderGraph();
+  });
+
+  document.addEventListener("keydown", ev => {
+    if (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
+    if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      stopAutoPlay();
+      setRevision(rev + 1);
+    } else if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      stopAutoPlay();
+      setRevision(rev - 1);
+    } else if (ev.key === " " && ev.target.tagName !== "BUTTON" && ev.target.getAttribute("role") !== "button") {
+      ev.preventDefault();
+      playing ? stopAutoPlay() : startAutoPlay();
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

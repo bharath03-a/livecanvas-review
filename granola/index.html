@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LiveCanvas · Decision Diff for Technical Meetings</title>
+  <meta name="description" content="An on-demand post-meeting Decision Diff lens with verbatim quote provenance, built by Bharath Velamala to complement calm human-in-the-loop meeting notes.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bharath03-a.github.io/livecanvas-review/granola/">
+  <meta property="og:title" content="LiveCanvas · Decision Diff for Technical Meetings">
+  <meta property="og:description" content="Verify why a meeting decision changed—without re-reading the transcript. Interactive Editorial Brief prototype with verbatim Zoom In provenance.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LiveCanvas · Decision Diff for Technical Meetings">
+  <meta name="twitter:description" content="Verify why a meeting decision changed—without re-reading the transcript. Interactive Editorial Brief prototype with verbatim Zoom In provenance.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6;
+      --surface: #ffffff;
+      --ink: #181817;
+      --muted: #666560;
+      --faint: #8e8c85;
+      --rule: #e6e4de;
+      --tint: #f3f1eb;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.68 -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header, main, footer {
+      max-width: 920px;
+      margin: auto;
+      padding: 28px 32px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -.015em;
+    }
+    .brand img { width: 26px; height: 26px; }
+    .byline {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.45;
+    }
+    .hero { padding: 44px 0 36px; }
+    .eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--faint);
+    }
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      letter-spacing: -.03em;
+      line-height: 1.14;
+      color: var(--ink);
+    }
+    h1 {
+      font-size: clamp(34px, 4.8vw, 52px);
+      max-width: 780px;
+      margin: 16px 0 22px;
+    }
+    h2 { font-size: 27px; margin: 0 0 12px; }
+    h3 { font-size: 16px; font-weight: 600; margin: 0 0 10px; color: var(--ink); }
+    p { max-width: 720px; margin: 12px 0; color: var(--ink); }
+    .lead {
+      font-size: 19px;
+      color: var(--muted);
+      line-height: 1.58;
+      max-width: 700px;
+    }
+    a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: #b5b3aa; }
+    a:hover { text-decoration-color: var(--ink); }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: opacity .15s ease;
+    }
+    .btn-primary:hover { opacity: .88; }
+    .cta-note { font-size: 13px; color: var(--faint); }
+    section {
+      padding: 32px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 28px 30px;
+      margin-top: 20px;
+      box-shadow: 0 1px 2px rgba(24, 24, 23, .04);
+    }
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--faint);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 20px;
+    }
+    .diff-list {
+      display: grid;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .diff-item {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      align-items: baseline;
+      font-size: 15px;
+    }
+    .tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .diff-item strong { font-weight: 600; }
+    .diff-item .struck {
+      text-decoration: line-through;
+      color: var(--faint);
+    }
+    .quote-snippet {
+      display: block;
+      margin-top: 6px;
+      padding-left: 12px;
+      border-left: 2px solid var(--rule);
+      font-size: 14px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .preview-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+    }
+    .columns p { font-size: 15px; color: var(--muted); }
+    .columns strong { color: var(--ink); font-weight: 550; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .88em;
+      background: var(--tint);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    .invitation {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      line-height: 1.48;
+      max-width: 720px;
+      margin: 0 0 18px;
+    }
+    .contact-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    details {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+    summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+    footer {
+      padding-top: 18px;
+      padding-bottom: 40px;
+      font-size: 12px;
+      color: var(--faint);
+      border-top: 1px solid var(--rule);
+    }
+    a:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+    @media (max-width: 650px) {
+      header, main, footer { padding-left: 20px; padding-right: 20px; }
+      .hero { padding: 28px 0 24px; }
+      .columns { grid-template-columns: 1fr; gap: 28px; }
+      .diff-item { grid-template-columns: 1fr; gap: 4px; }
+      .preview-card { padding: 20px; }
+      .lead { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="mark.svg" alt="">LiveCanvas</div>
+    <div class="byline">Bharath Velamala<br>Decision Diff · Work Sample</div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="eyebrow">An experiment for Granola</span>
+      <h1>Verify why a decision changed, without re-reading the transcript.</h1>
+      <p class="lead">Granola nails calm, human-in-the-loop meeting notes and "Zoom In" provenance. This prototype explores a quiet post-meeting <strong>Decision Diff</strong> lens for messy technical discussions where early assumptions get overturned.</p>
+      <div class="cta-row">
+        <a class="btn-primary" href="demo.html">Try the interactive Decision Diff →</a>
+        <span class="cta-note">Opens in Editorial Brief view with verbatim Zoom In quotes</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="scenario-heading">
+      <h2 id="scenario-heading">Two orders. One payment. Why no refund?</h2>
+      <p class="lead" style="font-size:16px">In a post-incident debrief, an early guess ("Stripe charged them twice") gets refuted mid-call, and a proposed refund is rejected. Linear summaries flatten that turn into a single paragraph; a Decision Diff makes the revision explicit.</p>
+
+      <div class="preview-card">
+        <div class="preview-meta">
+          <span>Checkout incident · Post-meeting Decision Diff</span>
+          <span>6 revisions · Verbatim quote provenance</span>
+        </div>
+        <ul class="diff-list">
+          <li class="diff-item">
+            <span class="tag">Overturned</span>
+            <div>
+              <span class="struck">Stripe charged the customer twice</span> → <strong>Duplicate webhook delivery</strong> created two internal orders against one payment.
+              <span class="quote-snippet">"the same success event arrived twice, and our handler created an order on each delivery" — P2 Engineer</span>
+            </div>
+          </li>
+          <li class="diff-item">
+            <span class="tag">Rejected</span>
+            <div>
+              <span class="struck">Issue a refund for the duplicate order</span> → <strong>Hold refund; reconcile orders first.</strong>
+              <span class="quote-snippet">"No refund for this case: there's only one payment." — P3 Incident lead</span>
+            </div>
+          </li>
+        </ul>
+        <div class="preview-footer">
+          <span class="cta-note">Click any claim or removed assumption in the prototype to zoom straight into its source quote.</span>
+          <a class="btn-primary" href="demo.html">Try the interactive Decision Diff →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="columns" aria-label="Granola fit and engineering">
+      <div>
+        <h3>Why it fits Granola</h3>
+        <p>Notes should stay calm, scannable, and yours. Rather than cluttering the live note-taking surface, a <strong>Decision Diff</strong> works as an on-demand post-meeting lens—for example, over <strong>Granola MCP</strong> (<code>mcp.granola.ai/mcp</code>)—when a teammate needs to audit <em>why</em> an engineering or product call landed where it did, with every line traceable via "Zoom In" verbatim quotes.</p>
+      </div>
+      <div>
+        <h3>Under the hood</h3>
+        <p>Built in <strong>TypeScript, React, and Node</strong>: a structured extraction and revision-diffing engine backed by SQLite event-sourced revisions and an exact-quote provenance validator. Unchanged entities keep stable IDs across revisions, while rejected hypotheses stay inspectable in history instead of silently disappearing.</p>
+      </div>
+    </section>
+
+    <section aria-label="Contact">
+      <p class="invitation">I'd love to talk about product and design engineering at Granola—and how calm, high-trust interfaces can handle messy technical conversations.</p>
+      <div class="contact-strip">
+        <a href="https://github.com/bharath03-a">GitHub</a>
+        <span>·</span>
+        <a href="https://www.linkedin.com/in/bharath-velamala/">LinkedIn</a>
+        <span>·</span>
+        <a href="mailto:bharathvelamala1929@gmail.com">bharathvelamala1929@gmail.com</a>
+      </div>
+      <details>
+        <summary>Architecture &amp; prototype note</summary>
+        <p>The underlying repository implements live Deepgram <code>nova-3</code> PCM streaming, <code>gpt-4o</code> structured extraction, an exact-quote provenance validator, and SQLite event-sourced revisions. The interactive link above runs a static replay of an authored checkout incident so you can inspect the Editorial Brief and Decision Diff immediately with zero setup.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>Bharath Velamala · LiveCanvas</footer>
+</body>
+</html>
